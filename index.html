@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>心动信号 · 通惠河畔</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--pk50:#FFF0F5;--pk100:#FFE4EF;--pk200:#FFCCE0;--pk400:#FF8AB5;--pk500:#FF6B9D;--pk600:#E84B7A;
+--pe50:#FFF8F2;--pe100:#FFEEE0;
+--mn50:#F0FFF8;--mn100:#D4F5E6;--mn400:#5BC69F;
+--lv50:#F8F0FF;--lv100:#EDE0FF;--lv400:#A87BFF;
+--sky50:#F0F8FF;--sky100:#D6EDFF;--sky400:#5BA8DC;
+--sun400:#E8C84B;--wine:#8B2252;--hot:#FF4757;
+--t1:#3D2B1F;--t2:#6B5042;--t3:#9E8B7D;
+--sh1:0 2px 8px rgba(255,107,157,.06);--sh2:0 4px 16px rgba(255,107,157,.1);--sh3:0 10px 40px rgba(255,107,157,.14);
+--r:14px;
+}
+body{font-family:-apple-system,'PingFang SC','Noto Sans SC',sans-serif;background:linear-gradient(155deg,#FFF5F8 0%,#FFF0E8 30%,#FFFDF6 60%,#F5FFF8 100%);height:100vh;overflow:hidden;color:var(--t1)}
+.top{position:fixed;top:0;left:0;right:0;height:48px;z-index:500;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,179,209,.12);display:flex;align-items:center;padding:0 14px;gap:7px}
+.logo{font-size:14px;font-weight:800;background:linear-gradient(135deg,var(--pk500),var(--lv400));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.top-s{display:flex;gap:5px;flex:1;justify-content:center;flex-wrap:wrap}
+.ts{padding:2px 7px;border-radius:10px;font-size:9.5px;font-weight:600;background:rgba(255,255,255,.55);border:1px solid rgba(255,179,209,.1);white-space:nowrap}
+.ts b{color:var(--pk600)}.ts b.w{color:var(--hot)}
+.top-a{display:flex;gap:4px}
+.ib{width:27px;height:27px;border-radius:50%;border:1px solid rgba(255,179,209,.1);background:rgba(255,255,255,.4);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11.5px;transition:.2s}
+.ib:hover{background:var(--pk100);transform:scale(1.08)}
+.wrap{margin-top:48px;height:calc(100vh - 48px);display:flex}
+.side{width:54px;background:rgba(255,255,255,.4);backdrop-filter:blur(10px);border-right:1px solid rgba(255,179,209,.05);display:flex;flex-direction:column;align-items:center;padding:7px 0;gap:2px;overflow-y:auto}
+.side::-webkit-scrollbar{width:0}
+.ni{width:38px;height:38px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.2s;font-size:14px;position:relative}
+.ni small{font-size:7px;color:var(--t3);font-weight:600;margin-top:1px}
+.ni:hover{background:var(--pk100)}
+.ni.on{background:linear-gradient(135deg,var(--pk100),var(--lv50));box-shadow:var(--sh1)}
+.ni.on small{color:var(--pk600)}
+.ndot{position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--pk500);animation:pls 2s infinite}
+@keyframes pls{0%,100%{opacity:1}50%{opacity:.3}}
+.ndot.ht{background:var(--hot);animation:pls .8s infinite}
+.main{flex:1;display:flex;overflow:hidden}
+.pane{display:none;flex:1;flex-direction:column;overflow:hidden}
+.pane.on{display:flex}
+
+/* ═══ 主屏 ═══ */
+.story-scroll{flex:1;overflow-y:auto;padding:16px 18px 26px;display:flex;flex-direction:column;gap:0}
+.story-scroll::-webkit-scrollbar{width:3px}
+.story-scroll::-webkit-scrollbar-thumb{background:var(--pk200);border-radius:2px}
+.seg{margin-bottom:11px;animation:sIn .3s ease}
+@keyframes sIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.seg-narr{padding:10px 13px;background:linear-gradient(135deg,rgba(255,248,240,.6),rgba(255,240,245,.5));border:1px solid rgba(255,179,209,.05);border-radius:10px;font-size:12.5px;line-height:1.85;color:var(--t2)}
+.seg-narr .act{color:var(--mn400);font-style:italic}
+.seg-narr .hot-act{color:var(--wine);font-style:italic}
+.seg-narr .tension{color:var(--hot);font-weight:500}
+.seg-dlg{display:flex;gap:8px;padding:5px 0}
+.seg-dlg.is-p{flex-direction:row-reverse}
+.d-av{width:28px;height:28px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:#fff;font-weight:700}
+.d-body{max-width:74%}
+.d-nm{font-size:9.5px;font-weight:700;margin-bottom:2px}
+.n-qx{color:var(--mn400)}.n-pl{color:var(--pk500)}.n-r1{color:#6C5CE7}.n-r2{color:#E17055}.n-r3{color:#00B894}.n-r4{color:#FD79A8}.n-r5{color:#0984E3}
+.d-bub{padding:8px 11px;border-radius:12px;font-size:12.5px;line-height:1.8;word-break:break-word}
+.seg-dlg:not(.is-p) .d-bub{background:#fff;border:1px solid rgba(91,198,159,.07);border-top-left-radius:3px}
+.seg-dlg.is-p .d-bub{background:linear-gradient(135deg,var(--pk50),var(--lv50));border:1px solid rgba(255,179,209,.08);border-top-right-radius:3px}
+.d-bub .act{color:var(--mn400);font-style:italic}
+.d-bub .hot-act{color:var(--wine);font-style:italic}
+.seg-sys{padding:7px 11px;background:linear-gradient(135deg,rgba(232,200,75,.04),rgba(255,248,220,.35));border:1px solid rgba(232,200,75,.08);border-left:3px solid var(--sun400);border-radius:8px;font-size:11px;line-height:1.6;color:var(--t2)}
+.seg-evt{padding:10px 13px;background:linear-gradient(135deg,rgba(255,71,87,.03),rgba(139,34,82,.03));border:1px solid rgba(255,71,87,.08);border-left:3px solid var(--hot);border-radius:10px;font-size:12px;line-height:1.75;color:var(--t1)}
+.seg-evt .ev-t{font-weight:700;color:var(--hot);margin-bottom:3px;font-size:12px}
+.seg-rival{padding:10px 13px;background:linear-gradient(135deg,rgba(108,92,231,.03),rgba(168,123,255,.03));border:1px solid rgba(108,92,231,.08);border-left:3px solid #6C5CE7;border-radius:10px;font-size:12px;line-height:1.75;color:var(--t1)}
+.seg-rival .rv-t{font-weight:700;color:#6C5CE7;margin-bottom:3px;font-size:12px}
+.seg-tag{text-align:center;padding:5px 0}
+.tag-ch{display:inline-block;padding:5px 16px;border-radius:13px;background:linear-gradient(135deg,var(--pk200),var(--lv100));font-size:11px;font-weight:700;color:var(--pk600);letter-spacing:.5px}
+.tag-day{display:inline-block;padding:4px 13px;border-radius:11px;background:linear-gradient(135deg,var(--pe100),var(--pk100));font-size:10px;font-weight:700;color:var(--pk600)}
+.tag-evt{display:inline-block;padding:3px 12px;border-radius:10px;background:linear-gradient(135deg,rgba(255,71,87,.06),rgba(139,34,82,.04));border:1px solid rgba(255,71,87,.1);font-size:10px;font-weight:700;color:var(--hot)}
+.tag-phase{display:inline-block;padding:3px 10px;border-radius:8px;background:var(--sky50);border:1px solid var(--sky100);font-size:9px;font-weight:600;color:var(--sky400)}
+/* 日程卡 */
+.day-card{padding:12px 14px;background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,240,245,.6));border:1px solid rgba(255,179,209,.1);border-radius:12px;margin-bottom:12px}
+.day-card h4{font-size:12px;font-weight:700;margin-bottom:6px;color:var(--pk600)}
+.day-card .dc-item{font-size:11px;color:var(--t2);padding:3px 0;display:flex;align-items:center;gap:5px}
+.day-card .dc-item::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--pk400);flex-shrink:0}
+
+.ibar{padding:9px 12px;border-top:1px solid rgba(255,179,209,.04);background:rgba(255,255,255,.5);backdrop-filter:blur(8px);display:flex;gap:6px;align-items:flex-end}
+.ifield{flex:1;padding:8px 12px;border:1.5px solid rgba(255,179,209,.16);border-radius:14px;font-size:12.5px;font-family:inherit;resize:none;outline:none;background:#fff;color:var(--t1);min-height:34px;max-height:90px;line-height:1.5}
+.ifield:focus{border-color:var(--pk400)}
+.ifield::placeholder{color:var(--t3)}
+.sbtn{width:33px;height:33px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--pk400),var(--pk500));color:#fff;font-size:13px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sbtn:hover{transform:scale(1.05);box-shadow:0 3px 10px rgba(255,107,157,.3)}
+.sbtn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.abtn{width:33px;height:33px;border-radius:50%;border:1.5px solid rgba(255,71,87,.15);background:rgba(255,255,255,.8);color:var(--hot);font-size:13px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.abtn:hover{background:rgba(255,71,87,.04);transform:scale(1.08)}
+.abtn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.nbtn{width:33px;height:33px;border-radius:50%;border:1.5px solid rgba(91,198,159,.15);background:rgba(255,255,255,.8);color:var(--mn400);font-size:11px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700}
+.nbtn:hover{background:rgba(91,198,159,.04);transform:scale(1.08)}
+.nbtn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+
+/* ═══ 侧面板 ═══ */
+.ph{padding:10px 14px;border-bottom:1px solid rgba(255,179,209,.04);background:rgba(255,255,255,.25)}
+.ph h3{font-size:12.5px;font-weight:700}.ph p{font-size:9.5px;color:var(--t3);margin-top:2px}
+.scr{flex:1;overflow-y:auto;padding:11px 13px}
+.scr::-webkit-scrollbar{width:3px}.scr::-webkit-scrollbar-thumb{background:var(--pk200);border-radius:2px}
+.sms-c{background:#fff;border:1px solid rgba(255,179,209,.04);border-radius:10px;padding:9px 11px;margin-bottom:7px;font-size:11px;line-height:1.7;color:var(--t2)}
+.sms-c.sent{border-left:3px solid var(--pk400);background:var(--pk50)}
+.sms-c.recv{border-left:3px solid var(--mn400)}
+.sms-c .sl{font-size:9px;font-weight:700;margin-bottom:2px}
+.sl.so{color:var(--pk500)}.sl.si{color:var(--mn400)}
+.gc{background:#fff;border:1px solid rgba(255,179,209,.04);border-radius:var(--r);padding:11px;margin-bottom:7px;cursor:pointer;transition:.2s}
+.gc:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.gc-t{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.gc-a{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:700}
+.gc-i{flex:1}.gc-n{font-size:11.5px;font-weight:700}.gc-r{font-size:9px;color:var(--t3);margin-top:1px}
+.gc-h{font-size:10px;font-weight:700;color:var(--pk600)}
+.gc-b{height:3px;border-radius:2px;background:var(--pk100);overflow:hidden;margin-top:4px}
+.gc-fl{height:100%;border-radius:2px;transition:width .6s}
+.gc-d{font-size:10px;color:var(--t3);margin-top:5px;line-height:1.5;padding-top:5px;border-top:1px solid rgba(255,179,209,.03)}
+.tw{margin-top:4px;display:flex;align-items:center;gap:4px}
+.tw-l{font-size:8.5px;color:var(--wine);font-weight:600}
+.tw-b{flex:1;height:3px;border-radius:2px;background:rgba(139,34,82,.04);overflow:hidden}
+.tw-f{height:100%;border-radius:2px;background:linear-gradient(to right,var(--pk400),var(--hot));transition:width .6s}
+.tw-v{font-size:8.5px;font-weight:700;color:var(--wine)}
+.fp{background:#fff;border:1px solid rgba(255,179,209,.03);border-radius:var(--r);padding:10px 11px;margin-bottom:7px}
+.fp:hover{box-shadow:var(--sh1)}
+.fp-h{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.fp-u{width:16px;height:16px;border-radius:5px;background:linear-gradient(135deg,var(--pe100),var(--pk200));display:flex;align-items:center;justify-content:center;font-size:7px}
+.fp-n{font-size:9.5px;font-weight:700;color:var(--pk600)}
+.fp-tm{font-size:8px;color:var(--t3);margin-left:auto}
+.fp-b{font-size:10.5px;line-height:1.7;color:var(--t2)}
+.fp-f{display:flex;gap:8px;margin-top:5px;padding-top:3px;border-top:1px solid rgba(255,179,209,.02)}
+.fp-a{font-size:9px;color:var(--t3);cursor:pointer}
+.pc{background:linear-gradient(135deg,var(--pk50),var(--lv50));border:1px solid rgba(255,179,209,.08);border-radius:var(--r);padding:11px;margin-bottom:9px}
+.pc-n{font-size:12px;font-weight:700;margin-bottom:2px}
+.pc-j{font-size:10px;color:var(--t3)}
+.pc-trs{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.pc-tr{padding:2px 7px;border-radius:7px;font-size:9px;font-weight:600;background:rgba(255,255,255,.7);border:1px solid rgba(255,179,209,.1);color:var(--pk600)}
+.ov{position:fixed;inset:0;z-index:2000;background:rgba(255,210,225,.2);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.ovb{background:#fff;border-radius:15px;padding:20px;max-width:380px;width:90%;box-shadow:var(--sh3);max-height:80vh;overflow-y:auto}
+.ovb::-webkit-scrollbar{width:3px}.ovb::-webkit-scrollbar-thumb{background:var(--pk200);border-radius:2px}
+.ovb h2{font-size:13.5px;font-weight:800;margin-bottom:11px}
+.fr{margin-bottom:9px}
+.fr label{display:block;font-size:10px;color:var(--t3);margin-bottom:2px;font-weight:600}
+.fr input,.fr textarea{width:100%;padding:7px 10px;border:1.5px solid rgba(255,179,209,.15);border-radius:8px;font-size:11px;font-family:inherit;outline:none;color:var(--t1);background:#fff}
+.fr textarea{resize:none;min-height:34px}
+.fr input:focus,.fr textarea:focus{border-color:var(--pk400)}
+.fr .ht{font-size:9px;color:var(--t3);margin-top:2px;line-height:1.3}
+.bg{display:flex;gap:6px;margin-top:12px}
+.bf{flex:1;padding:8px;border:none;border-radius:8px;background:linear-gradient(135deg,var(--pk400),var(--pk500));color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+.bh{flex:1;padding:8px;border:1.5px solid rgba(255,179,209,.15);border-radius:8px;background:transparent;color:var(--t2);font-size:11px;cursor:pointer}
+.ss{display:flex;align-items:center;padding:7px 9px;border-radius:7px;background:var(--pe50);margin-bottom:4px;gap:7px}
+.ss-i{flex:1;font-size:10px;color:var(--t2);line-height:1.3}.ss-i strong{color:var(--t1)}
+.ss-b{display:flex;gap:3px}
+.ss-b button{padding:2px 6px;border-radius:4px;border:1px solid rgba(255,179,209,.1);background:#fff;font-size:9px;cursor:pointer;color:var(--t2)}
+.ss-b button:hover{background:var(--pk100);color:var(--pk600)}
+.toast{position:fixed;top:55px;left:50%;transform:translateX(-50%);padding:6px 13px;background:#fff;border-radius:9px;box-shadow:var(--sh2);font-size:11px;z-index:5000;display:none;white-space:nowrap}
+.toast.on{display:block;animation:tin .2s ease}
+@keyframes tin{from{opacity:0;transform:translateX(-50%) translateY(-4px)}to{opacity:1;transform:translateX(-50%)}}
+.spop{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);font-size:20px;font-weight:800;z-index:6000;pointer-events:none;animation:spa 1.2s ease forwards}
+.spop.u{color:var(--mn400)}.spop.d{color:var(--pk600)}.spop.h{color:var(--hot)}
+@keyframes spa{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-62%)}100%{opacity:0;transform:translate(-50%,-75%) scale(.8)}}
+.scur{display:inline-block;width:2px;height:11px;background:var(--pk400);animation:bkk .7s infinite;vertical-align:middle;margin-left:1px}
+@keyframes bkk{0%,100%{opacity:1}50%{opacity:0}}
+.typing-row{margin-bottom:11px}
+.typing{display:inline-flex;gap:3px;padding:5px 9px;background:#fff;border-radius:9px;border:1px solid rgba(91,198,159,.06)}
+.typing i{width:4px;height:4px;border-radius:50%;background:var(--mn100);display:block;animation:td 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes td{0%,60%,100%{transform:translateY(0);opacity:.3}30%{transform:translateY(-3px);opacity:1}}
+@media(max-width:768px){.side{width:44px}.ni{width:32px;height:32px;font-size:13px;border-radius:7px}.ni small{display:none}.d-body{max-width:86%}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">♡ 心动信号</div>
+  <div class="top-s">
+    <div class="ts">📅 Day<b id="tDay">1</b>/60</div>
+    <div class="ts" id="tPh">☀️<b>上午</b></div>
+    <div class="ts">💗<b id="tLv">10</b></div>
+    <div class="ts">🔥<b class="w" id="tTn">0</b></div>
+    <div class="ts">🌀<b id="tCl">0</b></div>
+  </div>
+  <div class="top-a">
+    <div class="ib" onclick="openSave()">💾</div>
+    <div class="ib" onclick="openCfg()">⚙️</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="side">
+    <div class="ni on" data-p="story" onclick="nav('story')">📖<small>剧情</small></div>
+    <div class="ni" data-p="sms" onclick="nav('sms')">💌<small>短信</small><div class="ndot" id="d1" style="display:none"></div></div>
+    <div class="ni" data-p="guest" onclick="nav('guest')">👥<small>嘉宾</small></div>
+    <div class="ni" data-p="forum" onclick="nav('forum')">📋<small>论坛</small><div class="ndot" id="d3" style="display:none"></div></div>
+    <div class="ni" data-p="data" onclick="nav('data')">📊<small>数据</small></div>
+  </div>
+  <div class="main">
+    <div class="pane on" id="pStory">
+      <div class="story-scroll" id="storyBox"></div>
+      <div class="ibar">
+        <textarea class="ifield" id="inp" rows="1" placeholder="直接对千玺说话，或描述你的行动…" onkeydown="inKey(event)"></textarea>
+        <button class="abtn" id="diceB" onclick="triggerEvt()" title="触发随机/情敌事件">🎲</button>
+        <button class="nbtn" id="nextB" onclick="nextPhase()" title="推进到下一时段">▶</button>
+        <button class="sbtn" id="sendB" onclick="pSend()">➤</button>
+      </div>
+    </div>
+    <div class="pane" id="pSms">
+      <div class="ph"><h3>💌 匿名心动短信</h3><p>每晚发送。千玺可能回、也可能不回。</p></div>
+      <div class="scr" id="smsBox"></div>
+      <div style="padding:9px 12px;border-top:1px solid rgba(255,179,209,.04);background:rgba(255,255,255,.25);display:flex;gap:6px">
+        <textarea class="ifield" id="smsIn" rows="1" placeholder="写一条匿名短信给千玺…"></textarea>
+        <button class="sbtn" onclick="sendSms()">➤</button>
+      </div>
+    </div>
+    <div class="pane" id="pGuest">
+      <div class="ph"><h3>👥 嘉宾面板</h3></div>
+      <div class="scr" id="gstBox"></div>
+    </div>
+    <div class="pane" id="pForum">
+      <div class="ph" style="display:flex;align-items:center;gap:6px"><h3>📋 豆瓣·心动观察组</h3><span style="padding:1px 5px;border-radius:5px;font-size:8.5px;font-weight:700;background:rgba(255,107,157,.06);color:var(--pk600)">🔥实时</span></div>
+      <div class="scr" id="fmBox"></div>
+    </div>
+    <div class="pane" id="pData">
+      <div class="ph"><h3>📊 数据</h3></div>
+      <div class="scr" id="dtBox"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="cfgOv"><div class="ovb"><h2>⚙️ 设置</h2>
+<div class="fr"><label>API地址</label><input id="cUrl" placeholder="https://api.example.com/v1"></div>
+<div class="fr"><label>API Key</label><input id="cKey" type="password" placeholder="sk-…"></div>
+<div class="fr"><label>模型</label><input id="cMod" placeholder="gpt-4o / claude-sonnet-4-20250514"></div>
+<hr style="border:none;border-top:1px solid var(--pk100);margin:12px 0">
+<div class="fr"><label>👤 你的名字</label><input id="cNm" placeholder="玩家姓名"></div>
+<div class="fr"><label>💼 职业</label><input id="cJb" placeholder="摄影师/编辑/调酒师…"></div>
+<div class="fr"><label>🏷️ 性格关键词（逗号分隔）</label><textarea id="cTr" rows="2" placeholder="慢热、毒舌、占有欲、社恐但酒后话多、容易吃醋…"></textarea><div class="ht">越具体越好。直接影响AI如何描写你的反应和对话风格。</div></div>
+<div class="bg"><button class="bf" onclick="saveCfg()">保存并开始</button><button class="bh" onclick="closeCfg()">取消</button></div>
+</div></div>
+
+<div class="ov" id="saveOv"><div class="ovb"><h2>💾 存档</h2><div id="svSl"></div><div class="bg"><button class="bf" onclick="qSv()">快速存档</button><button class="bh" onclick="closeSave()">关闭</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const S={love:10,collapse:0,day:1,phase:'morning',tension:0,energy:70,
+  name:'',job:'',traits:'',
+  history:[],flags:{},msgCount:0,
+  schedule:[],phaseIdx:0,
+  guests:{
+    qianxi:{id:'qianxi',nm:'千玺',em:'🐱',cl:'linear-gradient(135deg,#5BC69F,#7BD4B5)',rl:'核心嘉宾',ht:10,ds:'内敛沉稳早熟。低头抿嘴笑/单侧酒窝。紧张咬下唇。默默做完说不用。'},
+    photographer:{id:'photographer',nm:'摄影师',em:'📷',cl:'linear-gradient(135deg,#6C5CE7,#A29BFE)',rl:'情敌',ht:0,ds:'"这职业选对了"。底片秒删。镜头是借口。'},
+    director:{id:'director',nm:'导演',em:'🎬',cl:'linear-gradient(135deg,#E17055,#FDCB6E)',rl:'情敌',ht:0,ds:'自认交流愉快。独角戏。沉默=共鸣。'},
+    writer:{id:'writer',nm:'作家',em:'✍️',cl:'linear-gradient(135deg,#00B894,#55EFC4)',rl:'情敌',ht:0,ds:'三封信零回复。灵魂翻译官。'},
+    vocalist:{id:'vocalist',nm:'主唱',em:'🎸',cl:'linear-gradient(135deg,#FD79A8,#E84393)',rl:'情敌',ht:0,ds:'贝斯搭档。无言默契。'},
+    childhood:{id:'childhood',nm:'竹马',em:'🏕️',cl:'linear-gradient(135deg,#74B9FF,#0984E3)',rl:'情敌(后期)',ht:0,ds:'充气床垫一夜。唯一主动联系。'}
+  }
+};
+let api={url:'',key:'',model:''};
+let busy=false,curP='story',userScr=false;
+
+const PHASES=['morning','afternoon','evening','night'];
+const PHASE_LABEL={'morning':'☀️ 上午','afternoon':'🌤️ 下午','evening':'🌆 傍晚','night':'🌙 深夜'};
+
+// 随机/突发事件池
+const SUDDEN_EVENTS=[
+  '突然下暴雨，所有人被困在客厅。千玺正好坐在窗边看雨。',
+  '节目组临时通知：今天的晚餐必须由两人搭档完成，名额先到先得。',
+  '你不小心扭到脚踝，千玺是最近的人。',
+  '停电了。整栋小屋只有手机的微光。',
+  '节目组送来一箱红酒，今晚是品酒夜。',
+  '浴室热水器坏了，今晚只有一间浴室能用。',
+  '千玺的猫（铁头）从老家寄来了，今天起和大家一起住。',
+  '节目组安排了一次深夜散步任务：两人结伴，去通惠河走一圈。',
+  '早餐时你发现千玺在听歌——取下一只耳机放在桌上，像是留给谁的。',
+  '有人在小屋信箱里留了一封没有署名的长信。'
+];
+const RIVAL_EVENTS=[
+  '摄影师借口"拍节目素材"，单独约千玺去天台取景。',
+  '导演在晚餐时大谈特谈和千玺的"创作默契"，全桌人看着千玺的反应。',
+  '作家写了一首诗，当众朗读，所有人都听得出是写给千玺的。',
+  '主唱邀请千玺深夜一起练琴，"就我们两个，安静点。"',
+  '摄影师在社交媒体上发了一张千玺的侧脸照，配文"工作日常"，但那不是工作日。',
+  '导演私下跟你说："我觉得你和千玺不太合适，只是友善提醒。"',
+  '你经过走廊，看到作家和千玺坐在一起看书——肩膀几乎挨着。',
+  '主唱和千玺从排练室出来，两人都没说话，但氛围很…和谐。',
+  '有情敌在论坛上匿名爆料你的"黑历史"（可能是编的）。',
+  '竹马突然出现在样板房门口，拎着千玺最喜欢的老家特产。'
+];
+
+window.onload=()=>{
+  ldCfg();renderG();renderDt();initFm();
+  document.getElementById('storyBox').addEventListener('scroll',function(){userScr=this.scrollTop<this.scrollHeight-this.clientHeight-40;});
+  if(!api.url||!S.name)openCfg();else begin();
+};
+
+function ldCfg(){const s=localStorage.getItem('hd6_cfg');if(!s)return;const d=JSON.parse(s);api=d.api||api;S.name=d.name||'';S.job=d.job||'';S.traits=d.traits||'';document.getElementById('cUrl').value=api.url;document.getElementById('cKey').value=api.key;document.getElementById('cMod').value=api.model;document.getElementById('cNm').value=S.name;document.getElementById('cJb').value=S.job;document.getElementById('cTr').value=S.traits;}
+function saveCfg(){api.url=document.getElementById('cUrl').value.trim();api.key=document.getElementById('cKey').value.trim();api.model=document.getElementById('cMod').value.trim();S.name=document.getElementById('cNm').value.trim()||'玩家';S.job=document.getElementById('cJb').value.trim()||'自由职业';S.traits=document.getElementById('cTr').value.trim()||'随和';localStorage.setItem('hd6_cfg',JSON.stringify({api,name:S.name,job:S.job,traits:S.traits}));closeCfg();notify('✅ 已保存');if(!document.getElementById('storyBox').children.length)begin();}
+function openCfg(){document.getElementById('cfgOv').classList.add('on')}
+function closeCfg(){document.getElementById('cfgOv').classList.remove('on')}
+function nav(id){curP=id;document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));document.getElementById('p'+id.charAt(0).toUpperCase()+id.slice(1)).classList.add('on');document.querySelectorAll('.ni').forEach(n=>n.classList.toggle('on',n.dataset.p===id));if(id==='data')renderDt();if(id==='guest')renderG();['sms','forum'].forEach((k,i)=>{if(id===k){const dt=document.getElementById('d'+(k==='sms'?1:3));if(dt)dt.style.display='none';}});}
+
+// ═══ SYSTEM ═══
+function sysPmt(){
+  const tr=S.traits.split(/[，,、\s]+/).filter(t=>t).join('、');
+  return `你是恋爱综艺"心动信号"的AI引擎。
+
+═══ 核心玩法（最高优先级）═══
+1. 【完全自由对话】玩家直接和千玺说话/做事，你根据千玺人设+当前好感度+当天事件来回应。不给选项。玩家自己决定说什么做什么。
+2. 【天数+时段推进】当前Day${S.day}，时段${PHASE_LABEL[S.phase]}。每天有4个时段（上午/下午/傍晚/深夜）。玩家可以在任何时段自由对话多轮。当玩家主动推进或对话自然结束时进入下一时段。
+3. 【突发事件随时插入】在对话中途，可能突然插入突发事件。用【突发事件】标记。
+4. 【情敌主动出击】情敌会主动制造事件。用【情敌事件】标记。玩家需要通过自由对话来应对。
+
+═══ 回应规则 ═══
+- 你的每次回应就是【当前场景中正在发生的事】：千玺说了什么/做了什么/其他人做了什么/环境变化
+- 千玺的回应要严格基于：他的人设 + 当前好感度${S.love} + 张力值${S.tension} + 今天已发生的事
+- 好感度低时(0-30)：千玺很客气但有距离，话极少
+- 好感度中(31-60)：开始有微妙的不同对待，偶尔多看一眼
+- 好感度高(61-100)：出现只对玩家才有的反应，但依然不会主动
+- 如果玩家说了让千玺不舒服的话→好感下降+他的反应变冷
+- 如果玩家太主动/逼迫→千玺会直接走开
+
+═══ 千玺人设 ═══
+内敛沉稳早熟。话少不冷淡。行动力强。底色"温柔的疏离感+关键时可靠"。
+说话：语速慢、简洁、省略主语（"行""不用""没事"）。深思前咬下唇。
+微表情（每次必写1-2个）：
+开心→低头抿嘴笑+单侧酒窝｜惊讶→眉尾上扬瞬间归位
+被夸→手指蜷缩再松开｜焦虑→指腹摸衣角｜思考→视线下偏+食指敲桌
+不适→肩微后收+呼吸变浅｜放松→后仰+手搭膝盖
+性张力场景：呼吸放浅不退开｜视线下移嘴唇再移开｜喉结微滚｜耳尖变红｜声音压低半音
+日常：胶片/后摇/泥塑/书法/猫/旧物/极简/晚睡/冷幽默自己先抿嘴/夜游夜钓/流浪猫远远蹲看
+禁止：面瘫高冷霸总、超两句长句、主动追人
+
+═══ 玩家 ═══
+${S.name}，${S.job}，男。性格：【${tr}】
+玩家的行为反应和说话方式应体现这些性格关键词。
+
+═══ 情敌 ═══
+摄影师：底片秒删/镜头借口 | 导演：独角戏/沉默当共鸣
+作家：三封信零回复 | 主唱：贝斯搭档/无言默契
+竹马（后期加入）：充气床垫一夜/唯一主动联系
+
+═══ 输出格式（纯文本标记）═══
+【旁白】场景/动作/微表情/环境（每次回应必须有，重点写千玺的身体语言）
+【千玺】他说的话（*动作*星号包裹，话要短！）
+【摄影师/导演/作家/主唱/竹马】情敌对话
+【突发事件】突发事件描述
+【情敌事件】情敌主动出击描述
+【系统】属性变化（"好感+5""张力+8"等）
+【论坛】粉丝讨论（花名代号/网感/发疯体）
+
+注意：
+- 不要给选项！玩家自己输入
+- 每次回应保持适当长度（3-6段），给玩家留空间继续对话
+- 对话的间隙要有留白感：千玺的沉默也是回应
+- 根据msgCount(当前时段内第${S.msgCount}轮对话)判断是否该自然推进时段
+- 如果对话到了自然停顿点，可以提示"千玺似乎要去做别的事了"或"这个话题到此为止了"`;
+}
+
+// ═══ BEGIN ═══
+function begin(){
+  S.schedule=genSchedule(1);S.phaseIdx=0;S.msgCount=0;
+  addTag('ch','第一章 · 心动信号开播');
+  addTag('day',`📅 Day 1`);
+  showDayCard();
+  addTag('phase',PHASE_LABEL[S.phase]);
+  fire(`Day1开始。这是入住日的上午。
+玩家（${S.name}，${S.job}，性格：${S.traits}）刚抵达通惠河畔样板房。
+
+今日日程：${S.schedule.join(' / ')}
+
+请生成入住场景：
+1. 环境描写（样板房的样子，温暖有艺术感）
+2. 千玺已经在了——他在做什么？（自然流露习惯，不刻意）
+3. 玩家走进来时千玺的微反应（微表情+肢体）
+4. 现在的氛围是什么样的
+
+注意：不要给选项，等待玩家自己输入第一句话/行动。场景描写后自然停下。`,true);
+}
+
+function genSchedule(day){
+  const base=['早餐准备','自由交流','晚餐+洗碗','心动短信'];
+  const specials=['约会日','节目任务','公共活动','分组任务','访问室','心动信箱','新嘉宾入住'];
+  const sch=[...base];
+  if(day%3===0||day===1)sch.splice(1,0,specials[Math.floor(Math.random()*specials.length)]);
+  if(Math.random()>.6)sch.splice(2,0,'随机事件');
+  return sch;
+}
+
+function showDayCard(){
+  const box=document.getElementById('storyBox');
+  const d=document.createElement('div');d.className='seg day-card';
+  d.innerHTML=`<h4>📋 Day ${S.day} 日程</h4>${S.schedule.map(s=>`<div class="dc-item">${s}</div>`).join('')}`;
+  box.appendChild(d);
+}
+
+// ═══ API ═══
+async function fire(msg,init=false){
+  if(busy)return;busy=true;disableBtns(true);
+  let msgs=[{role:'system',content:sysPmt()},...S.history.slice(-30),{role:'user',content:msg}];
+  if(!init)S.history.push({role:'user',content:msg});
+  addTyp();
+  try{
+    const r=await fetch(api.url.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},body:JSON.stringify({model:api.model,messages:msgs,stream:true,temperature:.9,max_tokens:2000})});
+    if(!r.ok)throw new Error(r.status+' '+r.statusText);
+    rmTyp();const rd=r.body.getReader(),dc=new TextDecoder();let full='',buf='';
+    while(true){const{done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});const ls=buf.split('\n');buf=ls.pop()||'';
+    for(const l of ls){const t=l.trim();if(!t||t==='data: [DONE]'||!t.startsWith('data: '))continue;try{const j=JSON.parse(t.slice(6));const c=j.choices?.[0]?.delta?.content;if(c){full+=c;liveR(full);}}catch(e){}}}
+    finalR(full);S.history.push({role:'assistant',content:full});S.msgCount++;
+  }catch(e){rmTyp();addSys('⚠️ '+e.message);}
+  busy=false;disableBtns(false);
+}
+function disableBtns(b){document.getElementById('sendB').disabled=b;document.getElementById('diceB').disabled=b;document.getElementById('nextB').disabled=b;}
+
+let liveC=null;
+function liveR(txt){if(!liveC){liveC=document.createElement('div');liveC.id='liveZ';document.getElementById('storyBox').appendChild(liveC);}liveC.innerHTML='';parse(txt).forEach(s=>{const e=mkSeg(s,true);if(e)liveC.appendChild(e);});if(!userScr)document.getElementById('storyBox').scrollTop=document.getElementById('storyBox').scrollHeight;}
+function finalR(txt){
+  if(liveC){liveC.remove();liveC=null;}const box=document.getElementById('storyBox');
+  parse(txt).forEach(s=>{const e=mkSeg(s,false);if(e)box.appendChild(e);});
+  (txt.match(/好感\s*([+-]\d+)/g)||[]).forEach(m=>chgLv(parseInt(m.match(/[+-]\d+/)[0])));
+  (txt.match(/崩溃\s*([+-]\d+)/g)||[]).forEach(m=>chgCl(parseInt(m.match(/[+-]\d+/)[0])));
+  (txt.match(/张力\s*([+-]\d+)/g)||[]).forEach(m=>chgTn(parseInt(m.match(/[+-]\d+/)[0])));
+  (txt.match(/【论坛】([\s\S]*?)(?=【|$)/g)||[]).forEach(m=>{addFmAI(m.replace('【论坛】','').trim());if(curP!=='forum')document.getElementById('d3').style.display='block';});
+  if(!userScr)box.scrollTop=box.scrollHeight;renderG();renderDt();
+}
+
+function parse(txt){const ss=[];const re=/【(旁白|千玺|摄影师|导演|作家|主唱|竹马|系统|论坛|突发事件|情敌事件|[^\】]+)】([^【]*)/g;let m,li=0;while((m=re.exec(txt))!==null){if(m.index>li){const b=txt.slice(li,m.index).trim();if(b)ss.push({t:'narr',x:b});}ss.push({t:m[1],x:m[2].trim()});li=re.lastIndex;}if(li<txt.length){const r=txt.slice(li).trim();if(r){if(ss.length)ss[ss.length-1].x+=' '+r;else ss.push({t:'narr',x:r});}}return ss;}
+const avC={千玺:'linear-gradient(135deg,#5BC69F,#7BD4B5)',摄影师:'linear-gradient(135deg,#6C5CE7,#A29BFE)',导演:'linear-gradient(135deg,#E17055,#FDCB6E)',作家:'linear-gradient(135deg,#00B894,#55EFC4)',主唱:'linear-gradient(135deg,#FD79A8,#E84393)',竹马:'linear-gradient(135deg,#74B9FF,#0984E3)'};
+const nmC={千玺:'n-qx',摄影师:'n-r1',导演:'n-r2',作家:'n-r3',主唱:'n-r4',竹马:'n-r5'};
+
+function mkSeg(s,live){
+  const cur=live?'<span class="scur"></span>':'';if(!s.x.trim())return null;const x=fmt(s.x)+cur;
+  if(s.t==='narr'||s.t==='旁白'){return mk('div','seg seg-narr',x);}
+  if(s.t==='系统'){return mk('div','seg seg-sys','🎮 '+x);}
+  if(s.t==='突发事件'){return mk('div','seg seg-evt',`<div class="ev-t">⚡ 突发事件</div>${x}`);}
+  if(s.t==='情敌事件'){return mk('div','seg seg-rival',`<div class="rv-t">⚔️ 情敌出击</div>${x}`);}
+  if(s.t==='论坛')return null;
+  const nm=s.t===S.name?S.name:s.t;const isP=nm===S.name;
+  const d=document.createElement('div');d.className='seg seg-dlg'+(isP?' is-p':'');
+  const ac=isP?'linear-gradient(135deg,var(--pk400),var(--lv400))':(avC[nm]||'linear-gradient(135deg,#aaa,#ccc)');
+  d.innerHTML=`<div class="d-av" style="background:${ac}">${nm==='千玺'?'千':nm[0]||'?'}</div><div class="d-body"><div class="d-nm ${isP?'n-pl':(nmC[nm]||'')}">${nm}</div><div class="d-bub">${x}</div></div>`;return d;
+}
+function mk(tag,cls,html){const d=document.createElement(tag);d.className=cls;d.innerHTML=html;return d;}
+function fmt(t){return t.replace(/\*\*([^*]+)\*\*/g,'<span class="tension">$1</span>').replace(/\*([^*]+)\*/g,'<span class="act">$1</span>').replace(/~([^~]+)~/g,'<span class="hot-act">$1</span>').replace(/\n/g,'<br>');}
+
+// ═══ 玩家输入（核心：自由对话）═══
+function pSend(){
+  const i=document.getElementById('inp');const t=i.value.trim();if(!t||busy)return;
+  i.value='';i.style.height='auto';addP(t);
+  // 随机判断是否插入突发事件
+  let extra='';
+  if(S.msgCount>0&&Math.random()<0.15){
+    const evt=SUDDEN_EVENTS[Math.floor(Math.random()*SUDDEN_EVENTS.length)];
+    extra=`\n\n【请在回应中自然插入以下突发事件：${evt}】`;
+  }
+  if(S.msgCount>1&&Math.random()<0.12){
+    const rv=RIVAL_EVENTS[Math.floor(Math.random()*RIVAL_EVENTS.length)];
+    extra+=`\n\n【请在回应中自然插入以下情敌事件：${rv}】`;
+  }
+  fire(`玩家对千玺说/做：「${t}」${extra}\n\n请以千玺的角色回应。回应要基于当前好感度${S.love}、张力${S.tension}、当天已发生的事。玩家性格：${S.traits}。\n不要给选项，等玩家继续输入。`);
+}
+function inKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();pSend();}setTimeout(()=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,90)+'px';},0);}
+function addP(t){const box=document.getElementById('storyBox');const d=document.createElement('div');d.className='seg seg-dlg is-p';d.innerHTML=`<div class="d-av" style="background:linear-gradient(135deg,var(--pk400),var(--lv400))">${(S.name||'我')[0]}</div><div class="d-body"><div class="d-nm n-pl">${S.name}</div><div class="d-bub">${fmt(t)}</div></div>`;box.appendChild(d);box.scrollTop=box.scrollHeight;}
+
+// ═══ 推进时段 ═══
+function nextPhase(){
+  if(busy)return;
+  const pi=PHASES.indexOf(S.phase);
+  if(pi<PHASES.length-1){
+    S.phase=PHASES[pi+1];S.msgCount=0;
+    document.getElementById('tPh').innerHTML=PHASE_LABEL[S.phase].split(' ')[0]+'<b>'+PHASE_LABEL[S.phase].split(' ')[1]+'</b>';
+    addTag('phase',PHASE_LABEL[S.phase]);
+    fire(`时段推进到【${PHASE_LABEL[S.phase]}】。
+
+请描写：
+1. 时间流逝的场景过渡（光线变化、环境氛围）
+2. 千玺现在在做什么（自然流露习惯）
+3. 其他嘉宾的动态（简略，1-2句）
+4. 如果今日日程中有对应此时段的活动（${S.schedule.join('/')}），请触发它
+5. 可能的情敌行动
+
+制造剧情推进感。不给选项。Day${S.day}，好感${S.love}，张力${S.tension}`);
+  }else{
+    // 进入下一天
+    S.day++;S.phase='morning';S.msgCount=0;S.schedule=genSchedule(S.day);S.phaseIdx=0;
+    document.getElementById('tDay').textContent=S.day;
+    document.getElementById('tPh').innerHTML='☀️<b>上午</b>';
+    addTag('day',`📅 Day ${S.day}`);
+    showDayCard();
+    addTag('phase','☀️ 上午');
+    fire(`新的一天到来：Day${S.day}。
+
+今日日程：${S.schedule.join(' / ')}
+
+请描写：
+1. 新一天的清晨场景
+2. 昨天发生的事对今天产生了什么影响？（千玺对玩家的态度有变化吗？）
+3. 今天有什么特别安排？
+4. 千玺起床后在做什么？
+5. 可能的情敌新动向
+
+好感${S.love}，张力${S.tension}。不给选项。`);
+  }
+}
+
+// ═══ 手动触发事件 ═══
+function triggerEvt(){
+  if(busy)return;
+  const isRival=Math.random()>.45;
+  const pool=isRival?RIVAL_EVENTS:SUDDEN_EVENTS;
+  const evt=pool[Math.floor(Math.random()*pool.length)];
+  const type=isRival?'情敌事件':'突发事件';
+  addTag('evt',`🎲 ${type}`);
+  fire(`【${type}触发】${evt}\n\n请展开这个事件：千玺的反应（微表情详写）、玩家在场的话场景感如何、其他嘉宾反应。\n如果是情敌事件：玩家需要通过对话应对，提示当前处境但不给选项。\n好感${S.love}，张力${S.tension}，玩家性格：${S.traits}`);
+}
+
+// ═══ 短信 ═══
+function sendSms(){const i=document.getElementById('smsIn');const t=i.value.trim();if(!t||busy)return;i.value='';addSmsEl('📤 你的匿名短信：\n"'+t+'"',true);fire(`【深夜心动短信】玩家(性格：${S.traits})给千玺发了匿名短信："${t}"\n\n千玺收到后的反应是什么？（微表情+可能的回信或沉默）\n其他嘉宾今晚也发了短信——简述内容。\n论坛讨论。好感${S.love}，张力${S.tension}`);}
+function addSmsEl(t,sent){const d=document.getElementById('smsBox');const el=document.createElement('div');el.className='sms-c'+(sent?' sent':' recv');el.innerHTML=`<div class="sl ${sent?'so':'si'}">${sent?'📤已发':'📩收到'}</div><div>${fmt(t)}</div>`;d.appendChild(el);d.scrollTop=d.scrollHeight;}
+
+// ═══ GUESTS ═══
+function renderG(){const d=document.getElementById('gstBox');d.innerHTML='';
+  const pc=document.createElement('div');pc.className='pc';const trArr=S.traits.split(/[，,、\s]+/).filter(t=>t);
+  pc.innerHTML=`<div class="pc-n">🎭 ${S.name}</div><div class="pc-j">${S.job}</div><div class="pc-trs">${trArr.map(t=>`<span class="pc-tr">${t}</span>`).join('')}</div>`;d.appendChild(pc);
+  Object.values(S.guests).forEach(g=>{const h=g.ht||0;const el=document.createElement('div');el.className='gc';el.innerHTML=`<div class="gc-t"><div class="gc-a" style="background:${g.cl}">${g.em}</div><div class="gc-i"><div class="gc-n">${g.nm}<span style="font-size:8.5px;color:var(--t3);margin-left:4px">${g.rl}</span></div><div class="gc-r">${h<=20?'普通':h<=40?'好感':h<=60?'在意':h<=80?'心动':'强烈'}</div></div><div class="gc-h">💗${h}</div></div><div class="gc-b"><div class="gc-fl" style="width:${h}%;background:${g.cl}"></div></div>${g.id==='qianxi'?`<div class="tw"><span class="tw-l">🔥张力</span><div class="tw-b"><div class="tw-f" style="width:${S.tension}%"></div></div><span class="tw-v">${S.tension}</span></div>`:''}<div class="gc-d">${g.ds}</div>`;d.appendChild(el);});}
+
+// ═══ FORUM ═══
+const fmN=['铁头的妈','通惠河水鬼','梨涡观察员','耳钉反光bot','充气床垫见证者','心动侦探社','猫毛过敏患者','他的贝斯弦','深夜钓鱼人','泥塑鉴赏师','短信密码学家','厨房蹲点员','视线追踪器','衣角观察员','咬唇截图师','浴巾文学家','喉结观测站','锁骨气象台','耳尖测温仪'];
+function initFm(){[
+{u:'心动侦探社',b:'第一天嘉宾入住！！情报整理中…<br>千玺一个人坐窗边 其他人进来他的反应 我要逐个截图分析'},
+{u:'耳尖测温仪',b:'他今天安静得不像话 但是！有个人进门的时候他的食指在桌上停了一下！<br>这个微动作意味着什么 各位'},
+{u:'浴巾文学家',b:'六个人一栋房 请问浴室几间？这个信息很重要 建筑结构决定剧情走向'}
+].forEach(p=>addFmEl(p.u,p.b));}
+function addFmAI(t){addFmEl(fmN[Math.floor(Math.random()*fmN.length)],t);}
+function addFmEl(u,b){const d=document.getElementById('fmBox');const el=document.createElement('div');el.className='fp';el.innerHTML=`<div class="fp-h"><div class="fp-u">🌸</div><span class="fp-n">${u}</span><span class="fp-tm">刚刚</span></div><div class="fp-b">${fmt(b)}</div><div class="fp-f"><span class="fp-a">❤️${Math.floor(Math.random()*300)+10}</span><span class="fp-a">💬${Math.floor(Math.random()*80)+3}</span></div>`;d.insertBefore(el,d.firstChild);}
+
+// ═══ DATA ═══
+function renderDt(){const d=document.getElementById('dtBox');d.innerHTML='';
+  let s=`<div class="dt-s"><h4>📊 ${S.name}</h4>`;
+  [{l:'好感度',v:S.love,c:'var(--pk400)'},{l:'张力🔥',v:S.tension,c:'var(--hot)'},{l:'崩溃值',v:S.collapse,c:'var(--pk600)'},{l:'情感能量',v:S.energy,c:'var(--lv400)'}].forEach(a=>{s+=`<div class="dt-r"><span class="dt-l">${a.l}</span><div class="dt-b"><div class="dt-f" style="width:${a.v}%;background:${a.c}"></div></div><span class="dt-v">${a.v}</span></div>`;});
+  s+=`</div>`;d.innerHTML+=s;
+  let s2=`<div class="dt-s"><h4>💗 心动值</h4>`;
+  Object.values(S.guests).forEach(g=>{s2+=`<div class="dt-r"><span class="dt-l">${g.em}${g.nm}</span><div class="dt-b"><div class="dt-f" style="width:${g.ht||0}%;background:${g.cl}"></div></div><span class="dt-v">${g.ht||0}</span></div>`;});
+  s2+='</div>';d.innerHTML+=s2;
+  d.innerHTML+=`<div class="dt-s"><h4>📅 Day ${S.day}/60 · ${PHASE_LABEL[S.phase]}</h4><div style="font-size:10px;color:var(--t2);line-height:1.5;margin-top:4px">${S.schedule.join(' → ')}</div></div>`;}
+
+// ═══ STATS ═══
+function chgLv(v){S.love=Math.max(0,Math.min(100,S.love+v));document.getElementById('tLv').textContent=S.love;spop(v>0?'+'+v+'💗':v+'💗',v>0?'u':'d');}
+function chgCl(v){S.collapse=Math.max(0,Math.min(100,S.collapse+v));document.getElementById('tCl').textContent=S.collapse;}
+function chgTn(v){S.tension=Math.max(0,Math.min(100,S.tension+v));document.getElementById('tTn').textContent=S.tension;if(v>0)spop('+'+v+'🔥','h');}
+function spop(t,c){const d=document.createElement('div');d.className='spop '+c;d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);}
+function notify(t){const d=document.getElementById('toast');d.textContent=t;d.classList.add('on');setTimeout(()=>d.classList.remove('on'),2300);}
+function addTag(type,t){const box=document.getElementById('storyBox');const d=document.createElement('div');d.className='seg seg-tag';const cls=type==='ch'?'tag-ch':type==='day'?'tag-day':type==='evt'?'tag-evt':'tag-phase';d.innerHTML=`<span class="${cls}">${t}</span>`;box.appendChild(d);}
+function addSys(t){const box=document.getElementById('storyBox');const d=document.createElement('div');d.className='seg seg-sys';d.innerHTML=t;box.appendChild(d);}
+function addTyp(){const box=document.getElementById('storyBox');const d=document.createElement('div');d.className='seg typing-row';d.id='typEl';d.innerHTML='<div class="typing"><i></i><i></i><i></i></div>';box.appendChild(d);box.scrollTop=box.scrollHeight;}
+function rmTyp(){const e=document.getElementById('typEl');if(e)e.remove();}
+
+// ═══ SAVE ═══
+function openSave(){const c=document.getElementById('svSl');c.innerHTML='';for(let i=1;i<=6;i++){const r=localStorage.getItem('hd6_s'+i);const d=r?JSON.parse(r):null;const el=document.createElement('div');el.className='ss';el.innerHTML=`<div class="ss-i"><strong>${i}</strong> ${d?`Day${d.day}·💗${d.love}·🔥${d.tension}·${d.tm}`:'空'}</div><div class="ss-b"><button onclick="doSv(${i})">存</button>${d?`<button onclick="doLd(${i})">读</button><button onclick="doDl(${i})">删</button>`:''}</div>`;c.appendChild(el);}document.getElementById('saveOv').classList.add('on');}
+function doSv(n){localStorage.setItem('hd6_s'+n,JSON.stringify({...S,tm:new Date().toLocaleString('zh-CN'),html:document.getElementById('storyBox').innerHTML,smsH:document.getElementById('smsBox').innerHTML}));notify('✅ '+n);openSave();}
+function doLd(n){const r=localStorage.getItem('hd6_s'+n);if(!r)return;const d=JSON.parse(r);Object.keys(d).forEach(k=>{if(k!=='html'&&k!=='smsH'&&k!=='tm'&&S.hasOwnProperty(k))S[k]=d[k];});document.getElementById('storyBox').innerHTML=d.html||'';document.getElementById('smsBox').innerHTML=d.smsH||'';document.getElementById('tLv').textContent=S.love;document.getElementById('tCl').textContent=S.collapse;document.getElementById('tDay').textContent=S.day;document.getElementById('tTn').textContent=S.tension;renderG();renderDt();closeSave();notify('📂 已读取');}
+function doDl(n){localStorage.removeItem('hd6_s'+n);openSave();}
+function qSv(){for(let i=1;i<=6;i++){if(!localStorage.getItem('hd6_s'+i)){doSv(i);closeSave();return;}}doSv(1);closeSave();}
+function closeSave(){document.getElementById('saveOv').classList.remove('on')}
+</script>
+</body>
+</html>
